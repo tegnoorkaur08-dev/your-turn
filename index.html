@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Your Turn</title>
+<meta name="claude:search" content="Your Turn is a scroll-driven interactive 3D short film in which one game of Ludo is one life. The viewer throws the die and scrolls a small red token from its yard to home: slow years, fast years, being cut, beginning again. At the end every journey lifts off the board as a thread of light, and the last thread is drawn from the viewer's own scrolling. Miniature painted wood and paper, candlelight, synthesised sound.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A short film you scroll. One small token, one Ludo board, one life.">
+<meta name="theme-color" content="#120806">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@500;600&family=Yatra+One&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--cream:#fbeecb;--red:#c5281f;--ink:#2b1a14}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html{background:#120806;scrollbar-width:none;overscroll-behavior:none}html::-webkit-scrollbar{display:none}
+body{background:#120806;color:var(--cream);font:600 16px/1.3 Mukta,system-ui,sans-serif;overflow-x:clip;user-select:none;-webkit-user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;display:block}
+#scroll{width:1px;height:200vh;pointer-events:none}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible{outline:3px solid #ffd25e;outline-offset:4px}
+.ui{position:fixed;z-index:3;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s,transform .6s cubic-bezier(.2,.9,.3,1.2)}
+.ui.on{opacity:1;visibility:visible}
+.pill{left:50%;bottom:max(34px,env(safe-area-inset-bottom));transform:translate(-50%,16px);display:flex;align-items:center;gap:11px;min-height:52px;padding:7px 24px 7px 8px;border-radius:14px;background:var(--cream);color:var(--ink);font-size:17px;white-space:nowrap;box-shadow:0 3px 0 #b98f58,0 12px 30px #0008;touch-action:none}
+.pill.on{transform:translate(-50%,0)}
+#roll:active{transform:translate(-50%,3px);box-shadow:0 0 0 #b98f58,0 6px 18px #0008}
+.pill i{flex:none;width:38px;height:38px;border-radius:9px;background:var(--red);display:block}
+#roll i{background:radial-gradient(circle,var(--cream) 0 3.4px,transparent 4px) 0 0/19px 12.6px var(--red);box-shadow:inset 0 0 0 1px #0002}
+#tap i{background:radial-gradient(circle,var(--cream) 0 5px,transparent 5.6px),radial-gradient(circle,transparent 0 10px,#fbeecbaa 10.6px 12px,transparent 12.6px),var(--red)}
+#hint{pointer-events:none}
+#hint i{position:relative;overflow:hidden}
+#hint i::after{content:"";position:absolute;left:50%;top:9px;width:6px;height:11px;margin-left:-3px;border-radius:3px;background:var(--cream);animation:drop 1.5s infinite}
+@keyframes drop{0%{transform:translateY(-6px);opacity:0}35%{opacity:1}100%{transform:translateY(15px);opacity:0}}
+#die{position:fixed;left:0;top:0;z-index:2;width:clamp(104px,17vh,170px);height:clamp(104px,17vh,170px);border-radius:50%;touch-action:none}
+#die[hidden]{display:none}#die.grab{cursor:grab}#die.grab:active{cursor:grabbing}
+#snd{position:fixed;z-index:4;left:max(20px,env(safe-area-inset-left));top:max(16px,env(safe-area-inset-top));min-height:44px;display:flex;align-items:center;gap:10px;font-size:16px;text-shadow:0 1px 8px #000a}
+#snd svg{width:44px;height:18px;overflow:visible;filter:drop-shadow(0 1px 3px #0009)}
+#snd path{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;transition:d .4s}
+#snd .w{opacity:0}#snd.on .w{opacity:1}#snd.on .f{opacity:0}
+#age{right:max(20px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top));width:58px;height:58px;display:grid;place-items:center;border-radius:8px;background:var(--cream);color:var(--red);font:400 30px/1 "Yatra One",Georgia,serif;box-shadow:inset 0 0 0 3px var(--cream),inset 0 0 0 4.5px var(--ink),0 3px 0 #b98f58,0 8px 22px #0006;transform:rotate(-2deg)}
+#age b{font-weight:400;padding-top:5px}
+#fin{left:0;right:0;top:12vh;padding:0 24px;text-align:center;font:400 clamp(30px,5.6vw,64px)/1.12 "Yatra One",Georgia,serif;text-shadow:0 2px 24px #000c,0 0 80px #0009;text-wrap:balance;pointer-events:none;transition-duration:2.4s}
+#fin span{display:inline-block}
+#line{left:0;right:0;top:15vh;padding:0 28px;text-align:center;font:400 clamp(25px,3.5vw,44px)/1.18 "Yatra One",Georgia,serif;text-shadow:0 1px 3px #000b,0 2px 22px #000d,0 0 70px #000a;text-wrap:balance;pointer-events:none;transition-duration:.9s}
+#again{left:50%;bottom:max(34px,env(safe-area-inset-bottom));transform:translateX(-50%);min-height:48px;padding:10px 24px;border-radius:14px;background:var(--cream);color:var(--ink);box-shadow:0 3px 0 #b98f58;font-size:17px;transition-duration:1.4s}
+#load{position:fixed;inset:0;z-index:9;display:grid;place-content:center;gap:20px;justify-items:center;background:#120806;transition:opacity 1.3s,visibility 1.3s;font:400 clamp(40px,8vw,64px)/1 "Yatra One",Georgia,serif}
+#load.off{opacity:0;visibility:hidden}
+#load div{width:168px;height:8px;border-radius:4px;background:#3a1b12;overflow:hidden}#load div i{display:block;height:100%;width:0;background:var(--red);transition:width .3s}
+#load p{font:500 16px/1.5 Mukta,system-ui,sans-serif;max-width:34ch;text-align:center}
+@media(prefers-reduced-motion:reduce){#hint i::after{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="A handmade Ludo board by candlelight. One red token travels it from its first square to home."></canvas>
+<h1>Your Turn</h1>
+<div id="scroll"></div>
+<button id="snd" aria-pressed="false" aria-label="Sound">Sound <svg viewBox="0 0 44 18" aria-hidden="true"><path class="f" d="M2 9H42"/><path class="w" d="M2 9Q7-3 12 9T22 9T32 9T42 9"/></svg></button>
+<div class="ui" id="age" role="img"><b id="num">0</b></div>
+<button class="ui pill" id="tap"><i aria-hidden="true"></i>Tap to open the box</button>
+<p class="ui" id="line" aria-live="polite"></p>
+<div class="ui pill" id="hint"><i aria-hidden="true"></i>Scroll</div>
+<button class="ui pill" id="roll"><i aria-hidden="true"></i>Hold and let go</button>
+<button id="die" hidden aria-label="Roll the die"></button>
+<p class="ui" id="fin"><span>Your journey.</span> <span>Your pace.</span> <span>Your turn.</span></p>
+<button class="ui" id="again">Play again</button>
+<div id="load">Your Turn<div><i id="bar"></i></div></div>
+
+<script src="js/craft.js"></script>
+<script src="js/town.js"></script>
+<script src="js/cast.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/dice.js"></script>
+<script src="js/game.js"></script>
+<script src="js/threads.js"></script>
+<script src="js/film.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+const load = document.getElementById('load'), bar = document.getElementById('bar');
+const say = k => { bar.style.width = k * 100 + '%'; if (k >= 1) load.classList.add('off'); };
+const sorry = t => { load.classList.remove('off'); load.innerHTML = 'Your Turn<p></p>'; load.querySelector('p').textContent = t; };
+try {
+  const [THREE, { RoundedBoxGeometry }, { RoomEnvironment }] = await Promise.all([import('three'), import('three/addons/geometries/RoundedBoxGeometry.js'), import('three/addons/environments/RoomEnvironment.js')]);
+  say(.1);
+  const fonts = Promise.all(['Your Turn', 'आपकी बारी विद्यालय सिनेमा स्टेशन अ आ इ'].map(s => document.fonts.load('40px "Yatra One"', s))).catch(() => {});
+  await Promise.race([fonts, new Promise(r => setTimeout(r, 3500))]);
+  await YT.film(THREE, RoundedBoxGeometry, RoomEnvironment, say);
+} catch (e) {
+  console.error(e);
+  sorry(document.createElement('canvas').getContext('webgl2') ? 'The film could not load. Check your connection and refresh the page.' : 'This film needs 3D graphics (WebGL 2). Try a recent version of Chrome, Edge, Safari or Firefox.');
+}
+</script>
+</body>
+</html>
